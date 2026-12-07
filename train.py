@@ -37,7 +37,7 @@ def load_data(path):
     data['Yield_Demand'] = data['Crop_Yield'] * data['Demand_Index']
 
     data.dropna(inplace=True)
-    data.to_csv(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/final_dataset.csv", index=False)
+    data.to_csv(r"final_output/final_dataset.csv", index=False)
     print("✅ Saved final dataset with engineered features.")
     return data
 
@@ -66,7 +66,7 @@ def plot_filtered_feature_importance(preprocessor, importances):
         ax.text(v + 0.5, i, f"{v:.2f}%", color='black', va='center')
 
     plt.tight_layout()
-    plt.savefig(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/filtered_feature_importance_top10.png")
+    plt.savefig(r"final_output/filtered_feature_importance_top10.png")
     plt.show()
 
 def preprocess_data(data, scale_for_nn=False):
@@ -103,7 +103,7 @@ def train_xgboost(X, y, preprocessor):
     print("📊 XGBoost TimeSeries CV RMSE:", -scores.mean())
 
     model.fit(X, y)
-    joblib.dump(model, r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/xgboost_model.pkl")
+    joblib.dump(model, r"final_output/xgboost_model.pkl")
     print("✅ XGBoost model saved.")
     return model
 
@@ -114,7 +114,7 @@ def show_filtered_feature_importance(model):
     plot_filtered_feature_importance(preprocessor, importances)
 
 def main():
-    df = load_data(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/final_dataset.csv")
+    df = load_data(r"final_output/final_dataset.csv")
     X, y, preprocessor = preprocess_data(df)
     model = train_xgboost(X, y, preprocessor)
     show_filtered_feature_importance(model)

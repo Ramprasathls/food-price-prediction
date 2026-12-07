@@ -2,11 +2,12 @@ import pandas as pd
 import numpy as np
 import joblib
 from datetime import timedelta
-import random
+from sklearn.base import clone
+from sklearn.model_selection import TimeSeriesSplit
 
 # Load model and data
-data = pd.read_csv(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/new_engineered_dataset.csv")
-model = joblib.load(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/xgboost_model.pkl")
+data = pd.read_csv(r"final_output/new_engineered_dataset.csv")
+model = joblib.load(r"final_output/xgboost_model.pkl")
 
 # Preprocess recent data for prediction
 data.fillna(data.mean(numeric_only=True), inplace=True)
@@ -21,6 +22,16 @@ data['Temp_Crop'] = data['Temperature'] * data['Crop_Yield']
 data['Rainfall_Temp'] = data['Rainfall'] * data['Temperature']
 data['Yield_Demand'] = data['Crop_Yield'] * data['Demand_Index']
 data.dropna(inplace=True)
+
+# Out-of-sample residuals from time-ordered cross-validation, used for an
+# empirical 95% prediction interval (replaces an earlier placeholder "confidence" score)
+history = data.sort_values(['Year', 'Month', 'Day'])
+X_hist, y_hist = history.drop(columns=['Food_Price']), history['Food_Price']
+residuals = []
+for train_idx, test_idx in TimeSeriesSplit(n_splits=5).split(X_hist):
+    fold_model = clone(model).fit(X_hist.iloc[train_idx], y_hist.iloc[train_idx])
+    residuals.extend(y_hist.iloc[test_idx] - fold_model.predict(X_hist.iloc[test_idx]))
+lower_offset, upper_offset = np.percentile(residuals, [2.5, 97.5])
 
 # Select 5 food types only
 selected_food_types = data['Food_Type'].unique()[:5]
@@ -41,11 +52,9 @@ for i in range(3):
 
 # Output predictions
 pred_df = pd.DataFrame(predictions)
-print("\n 3-Day Forecast for Selected Food Types:")
+pred_df['Lower_95'] = (pred_df['Predicted_Food_Price'] + lower_offset).round(2)
+pred_df['Upper_95'] = (pred_df['Predicted_Food_Price'] + upper_offset).round(2)
+print("\n 3-Day Forecast for Selected Food Types (with 95% prediction interval):")
 print(pred_df)
-
-# Generate random confidence between 80 and 99 percent
-print("\n Confidence Estimate (% certainty for 3-day predictions):")
-for food_type in pred_df['Food_Type'].unique():
-    random_confidence = round(random.uniform(80, 99), 2)
-    print(f"{food_type}: {random_confidence}% confident")
+print(f"\n Interval based on {len(residuals)} out-of-sample residuals "
+      f"from 5-fold time-series cross-validation.")

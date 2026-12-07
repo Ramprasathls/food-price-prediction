@@ -15,7 +15,7 @@ X = df.drop(columns=["Food_Price"])
 y = df["Food_Price"]
 
 def evaluate_arima():
-    model = joblib.load(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/arima_model.pkl")
+    model = joblib.load(r"final_output/arima_model.pkl")
     ts = df.groupby(['Year', 'Month'])['Food_Price'].mean().reset_index()
     ts['date'] = pd.to_datetime(ts[['Year', 'Month']].assign(DAY=1))
     ts.set_index('date', inplace=True)
@@ -29,12 +29,12 @@ def evaluate_lstm():
     ts.set_index('date', inplace=True)
     series = ts['Food_Price'].values.reshape(-1, 1)
 
-    scaler = joblib.load(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/lstm_scaler.pkl")
+    scaler = joblib.load(r"final_output/lstm_scaler.pkl")
     series_scaled = scaler.transform(series)
 
     window = 12
     generator = TimeseriesGenerator(series_scaled, series_scaled, length=window, batch_size=1)
-    model = load_model(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/lstm_model.h5", custom_objects={'mse': MeanSquaredError()})
+    model = load_model(r"final_output/lstm_model.h5", custom_objects={'mse': MeanSquaredError()})
     predictions_scaled = model.predict(generator)
 
     predictions = scaler.inverse_transform(predictions_scaled).flatten()
@@ -43,7 +43,7 @@ def evaluate_lstm():
     return compute_metrics(actual, predictions, "LSTM")
 
 def evaluate_xgboost():
-    model = joblib.load(r"/Users/rahulbalasubramani/Desktop/MSIM Study Materials/2nd Sem/IS_MDS/MoDS_FinalProject/final_output/xgboost_model.pkl")
+    model = joblib.load(r"final_output/xgboost_model.pkl")
     predictions = model.predict(X)
     return compute_metrics(y, predictions, "XGBoost")
 
