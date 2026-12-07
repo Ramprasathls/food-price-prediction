@@ -100,3 +100,4 @@ IS 517 Methods of Data Science, UIUC, Spring 2025. Built together by the team; a
 
 - **Rahul Balasubramani** – [GitHub](https://github.com/rahulb6) (maintained the original repository)
 - **Ramprasath Loganda Sureshbabu** – [GitHub](https://github.com/Ramprasathls)
+- **Rohith Jagadeesan**
